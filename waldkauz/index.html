@@ -18,22 +18,31 @@ body{
   overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color:#f4ead2; user-select:none; -webkit-user-select:none; touch-action:manipulation;
 }
-.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.hang{position:relative;z-index:3;margin-top:calc(6vh + env(safe-area-inset-top));transform-origin:50% -6vh;animation:sway 5s ease-in-out infinite}
+.hang::before,.hang::after{content:"";position:absolute;bottom:100%;width:2px;height:7vh;background:#d9c9a3;opacity:.7}
+.hang::before{left:22%}.hang::after{right:22%}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.pic{width:min(62vw,34vh,300px);aspect-ratio:1;background:#fff;border-radius:24px;padding:12px;border:4px solid #5b3a1e;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.pic img{max-width:100%;max-height:100%;display:block}
+.playing .hang{animation:wig .5s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 
 /* Sterne + Mond */
 .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-.moon{position:absolute;top:7vh;right:9vw;width:min(18vw,90px);aspect-ratio:1;border-radius:50%;
+.moon{position:absolute;top:4vh;right:5vw;width:min(13vw,70px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle at 35% 35%,#fffbe6,#f6e7a8 70%);
   box-shadow:0 0 40px 12px rgba(255,240,170,.25)}
 .moon::after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:rgba(200,180,110,.35);top:52%;left:28%;
-  box-shadow:calc(min(18vw,90px)*.3) calc(min(18vw,90px)*-.25) 0 -2px rgba(200,180,110,.3)}
+  box-shadow:calc(min(13vw,70px)*.3) calc(min(13vw,70px)*-.25) 0 -2px rgba(200,180,110,.3)}
 
 /* Baum-Silhouetten */
 .trees{position:absolute;left:0;right:0;bottom:0;width:100%;height:38vh;pointer-events:none}
 
 /* Eule */
-.owlwrap{position:relative;z-index:2;width:min(88vw,58vh,430px);margin-bottom:calc(17vh + env(safe-area-inset-bottom));cursor:pointer;outline:none}
+.owlwrap{position:relative;z-index:2;width:min(72vw,40vh,340px);margin-bottom:calc(9vh + env(safe-area-inset-bottom));cursor:pointer;outline:none}
 .owlwrap svg{width:100%;height:auto;display:block;overflow:visible}
 .branch{position:absolute;left:-50vw;right:-50vw;bottom:4%;height:7%;z-index:-1}
 
@@ -81,6 +90,8 @@ body{
     <path fill="#1b2f2c" d="M0 200V110l18-40 16 40 10-60 14 60 12-30 14 30V200zM300 200V95l14-45 14 45 10-55 16 55 10-25 12 25 12-50 18 50 12-30V200z"/>
     <path fill="#16261f" d="M0 200v-45c60-20 120-25 200-15s150 5 200-10v70z"/>
   </svg>
+
+  <div class="hang" id="hang"><div class="pic"><img id="pic" alt=""></div></div>
 
   <div class="owlwrap" id="owlwrap" role="button" tabindex="0" aria-label="Abspielen">
     <svg viewBox="0 0 200 230" aria-hidden="true">
@@ -167,6 +178,9 @@ body{
   var LEN=207.3;
   if(!/^[a-z]+$/.test(k)){document.getElementById('err').style.display='block';wrap.style.display='none';return;}
 
+  var img=document.getElementById('pic'); img.src='img/'+k+'.jpg';
+  img.onerror=function(){document.getElementById('hang').style.display='none'};
+  document.getElementById('hang').addEventListener('click',toggle);
   var audio=new Audio('../audio/waldkauz/'+k+'.mp3');
   audio.preload='auto';
 
